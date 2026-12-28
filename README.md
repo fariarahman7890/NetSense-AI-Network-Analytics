@@ -1,5 +1,9 @@
 # NetSense AI
 
+Two simulation studies explore network measurements. [Latency forecasting](#latency-forecasting) uses time series. [Indoor positioning](#indoor-positioning) uses signal strength.
+
+## Latency forecasting
+
 Can short-window spectral features improve next-interval latency forecasts? This offline study simulates 6,000 intervals with periodic utilization, packet loss, jitter and bursts of excess delay. No network access is needed.
 
 ```sh
@@ -39,3 +43,18 @@ flowchart TD
   A --> S[Calibrated alerts]
   E --> S
 ```
+
+## Indoor positioning
+
+How often can a receiver estimate its location when signals disappear? Run `python positioning.py` and `python -m unittest test_positioning -v`. [Per-seed results](positioning.json) include abstentions through the valid frame count.
+
+Five simulated anchors cover a 20 × 12 m rectangle. A one-meter grid supplies 273 calibration fingerprints. Received strength falls by 21 dB per decade of distance with a one-meter floor. Calibration and test noise have standard deviations of 0.8 and 2 dB. Each seed follows the same 360-frame path. A common random mask pairs the methods. With fewer than two visible anchors both methods abstain.
+
+| Signal dropout | Coverage | Nearest median (m) | Weighted 5-NN median (m) | Weighted 5-NN p95 (m) |
+|---|---:|---:|---:|---:|
+| 0% | 100% | 1.650 | 1.341 | 3.574 |
+| 20% | 99.5% | 1.923 | 1.570 | 5.028 |
+| 40% | 91.2% | 2.215 | 1.887 | 6.599 |
+| 60% | 67.2% | 2.542 | 2.298 | 7.538 |
+
+Errors use valid frames only. The table averages each statistic across seeds 0–9. At 60% loss, roughly one in three frames has no estimate. Report coverage alongside error. This AI-assisted simulation assumes independent dropout and a shared propagation law. It omits walls, multipath, device bias and field validation.
