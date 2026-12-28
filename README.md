@@ -22,3 +22,20 @@ The first 60% of eligible rows train the models. The next 20% calibrate a one-si
 [Seed 42 results](results.json). Adding spectral power did little for this trace. Forecast residuals shrink when elevated latency persists. On development seed 31, spectral ridge recalled only 48.9% of incident ticks. A separate detector instead estimates normal latency from **current** utilization, squared utilization and loss using labeled healthy training data. This advantage depends on synchronized telemetry and closely matches the simulator equation. It cannot warn in advance.
 
 Independent AI-assisted demonstration. Scores count ticks, so long incidents weigh more. Try new seeds and smaller injected delays before generalizing to operational links.
+
+## Data flow
+
+```mermaid
+flowchart TD
+  T[Simulated telemetry] --> W[Prior 32 ticks]
+  W --> F[Time and spectral features]
+  F --> R[Ridge forecast]
+  W --> P[Persistence]
+  R --> E[Forecast residual]
+  P --> E
+  T --> L[Current load and packet loss]
+  L --> D[Healthy load regression]
+  D --> A[After-arrival residual]
+  A --> S[Calibrated alerts]
+  E --> S
+```
